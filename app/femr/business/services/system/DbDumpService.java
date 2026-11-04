@@ -1,6 +1,7 @@
 package femr.business.services.system;
 
 import femr.business.services.core.IDbDumpService;
+import femr.business.services.core.IKitIdentityService;
 import femr.common.dtos.ServiceResponse;
 import play.Logger;
 
@@ -18,7 +19,11 @@ public class DbDumpService implements IDbDumpService {
     // S3 upload timeout configuration
     private static final int S3_UPLOAD_TIMEOUT = 30000; // 30 seconds
 
-    public DbDumpService(){}
+    private final IKitIdentityService kitIdentityService;
+
+    public DbDumpService(IKitIdentityService kitIdentityService){
+        this.kitIdentityService = kitIdentityService;
+    }
 
     /**
      * Creates a database dump and uploads it to S3 via the Lambda endpoint.
@@ -97,8 +102,7 @@ public class DbDumpService implements IDbDumpService {
                 return false;
             }
             
-            // Get kit ID from environment or use default
-            String kitId = getKitId();
+            String kitId = kitIdentityService.getKitId();
             String endpoint = s3Endpoint.replaceAll("/$", ""); // Remove trailing slash
             String uploadUrl = endpoint + "/upload_dump/" + kitId;
             
@@ -158,33 +162,6 @@ public class DbDumpService implements IDbDumpService {
             e.printStackTrace();
             return false;
         }
-    }
-
-    /**
-     * Gets the kit ID from environment variables or generates a default.
-     * Priority: KIT_ID env var → TRIP_ID env var → hostname → "default-kit"
-     * 
-     * @return kit ID string
-     */
-    private String getKitId() {
-        String kitId = System.getenv("KIT_ID");
-        if (kitId != null && !kitId.isEmpty()) {
-            return kitId;
-        }
-        
-        String tripId = System.getenv("TRIP_ID");
-        if (tripId != null && !tripId.isEmpty()) {
-            return "trip-" + tripId;
-        }
-        
-        try {
-            String hostname = java.net.InetAddress.getLocalHost().getHostName();
-            return "kit-" + hostname;
-        } catch (Exception e) {
-            Logger.warn("DbDumpService.getKitId", "Could not get hostname: " + e.getMessage());
-        }
-        
-        return "default-kit";
     }
 
     /**

@@ -8,6 +8,7 @@ import femr.data.models.mysql.KitIdentity;
 import org.joda.time.DateTime;
 import play.Logger;
 
+import java.util.function.Supplier;
 import java.util.UUID;
 
 public class KitIdentityService implements IKitIdentityService {
@@ -18,11 +19,17 @@ public class KitIdentityService implements IKitIdentityService {
     private static final String SOURCE_GENERATED = "GENERATED";
 
     private final IKitIdentityRepository kitIdentityRepository;
+    private final Supplier<String> kitIdProvider;
     private volatile IKitIdentity cachedIdentity;
 
     @Inject
     public KitIdentityService(IKitIdentityRepository kitIdentityRepository) {
+        this(kitIdentityRepository, () -> System.getenv(KIT_ID_ENV));
+    }
+
+    KitIdentityService(IKitIdentityRepository kitIdentityRepository, Supplier<String> kitIdProvider) {
         this.kitIdentityRepository = kitIdentityRepository;
+        this.kitIdProvider = kitIdProvider;
     }
 
     @Override
@@ -44,7 +51,7 @@ public class KitIdentityService implements IKitIdentityService {
                 return persistedIdentity;
             }
 
-            String configuredKitId = System.getenv(KIT_ID_ENV);
+            String configuredKitId = kitIdProvider.get();
             String kitId;
             String source;
 

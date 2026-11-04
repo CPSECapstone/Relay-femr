@@ -3,6 +3,7 @@ package femr.ui.controllers;
 import com.google.inject.Inject;
 import controllers.AssetsFinder;
 import femr.business.services.core.ISessionService;
+import femr.business.services.core.IKitIdentityService;
 import femr.business.services.core.IUserService;
 import femr.business.services.system.DbDumpService;
 import femr.common.dtos.CurrentUser;
@@ -24,11 +25,14 @@ import java.io.IOException;
 public class DatabaseDumpController extends Controller {
     private final AssetsFinder assetsFinder;
     private final ISessionService sessionService;
+    private final IKitIdentityService kitIdentityService;
 
     @Inject
-    public DatabaseDumpController(AssetsFinder assetsFinder, ISessionService sessionService){
+    public DatabaseDumpController(AssetsFinder assetsFinder, ISessionService sessionService,
+                                  IKitIdentityService kitIdentityService){
         this.assetsFinder = assetsFinder;
         this.sessionService = sessionService;
+        this.kitIdentityService = kitIdentityService;
     }
     public Result indexGet(){
         CurrentUser currentUser = sessionService.retrieveCurrentUserSession();
@@ -38,7 +42,7 @@ public class DatabaseDumpController extends Controller {
     public Result indexPost(){
         String successMessage = "Data Backup Successful!";
         CurrentUser currentUser = sessionService.retrieveCurrentUserSession();
-        DbDumpService dbService = new DbDumpService();
+        DbDumpService dbService = new DbDumpService(kitIdentityService);
         ServiceResponse<Boolean> response = dbService.getAllData();
         if (!response.getResponseObject()){
             successMessage = "Data Backup Failed..";
