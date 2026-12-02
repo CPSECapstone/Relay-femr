@@ -2,6 +2,7 @@ package femr.util.dependencyinjection.modules;
 
 import com.google.inject.AbstractModule;
 import femr.util.startup.DatabaseSeeder;
+import femr.util.startup.KitIdentityInitializer;
 import femr.util.startup.MedicationDatabaseSeeder;
 
 //Defines the database seeders as eager singletons so they are
@@ -12,5 +13,6 @@ public class SeederModule  extends AbstractModule{
 
         bind(DatabaseSeeder.class).asEagerSingleton();
         bind(MedicationDatabaseSeeder.class).asEagerSingleton();
+        bind(KitIdentityInitializer.class).asEagerSingleton();
     }
 }
